@@ -1,0 +1,38 @@
+name: MLOps CI Pipeline
+
+# 1. The Trigger: When should this pipeline run?
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+# 2. The Job: What cloud server do we want?
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    # 3. The Steps: What commands should the server run?
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.10"
+          
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          
+      - name: Train Model & Generate Artifact
+        run: |
+          python src/train.py
+          
+      - name: Build Docker Image
+        run: |
+          docker build -t commodity-volatility-api .
